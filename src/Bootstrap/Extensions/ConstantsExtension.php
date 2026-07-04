@@ -8,6 +8,8 @@
 namespace Nette\Bootstrap\Extensions;
 
 use Nette;
+use Nette\DI\Attributes\Hook;
+use Nette\DI\{ContainerBuilder, Phase};
 use Nette\Schema\Expect;
 
 
@@ -25,7 +27,8 @@ final class ConstantsExtension extends Nette\DI\CompilerExtension
 	}
 
 
-	public function loadConfiguration(): void
+	#[Hook(Phase::Register)]
+	public function doDefineConstants(ContainerBuilder $builder): void
 	{
 		foreach ((array) $this->config as $name => $value) {
 			$this->initialization->addBody('define(?, ?);', [$name, $value]);

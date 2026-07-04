@@ -8,6 +8,8 @@
 namespace Nette\Bootstrap\Extensions;
 
 use Nette;
+use Nette\DI\Attributes\Hook;
+use Nette\DI\{ContainerBuilder, Phase};
 use Nette\Schema\Expect;
 use function function_exists;
 
@@ -26,7 +28,8 @@ final class PhpIniExtension extends Nette\DI\CompilerExtension
 	}
 
 
-	public function loadConfiguration(): void
+	#[Hook(Phase::Register)]
+	public function doConfigurePhpIni(ContainerBuilder $builder): void
 	{
 		foreach ((array) $this->config as $name => $value) {
 			if (!function_exists('ini_set')) {
