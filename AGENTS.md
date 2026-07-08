@@ -61,6 +61,26 @@ The `-C` flag makes Tester use the system-wide PHP configuration.
   baked into the compiled container and its cache key by value; dynamic parameters
   are keyed only by *name* - so changing a dynamic value does **not** recompile
   (that's the point: compile once, inject per request). `baseUrl` is always dynamic.
+- **Inline dynamic marker:** a value wrapped in `Nette\DI\DynamicValue` inside
+  `addStaticParameters()` becomes a dynamic parameter, at any nesting depth:
+
+  ```php
+  $configurator->addStaticParameters([
+      'appDir' => __DIR__,                                   // static (baked)
+      'db' => [
+          'host' => 'localhost',                             // static (baked)
+          'password' => new Nette\DI\DynamicValue($secret),  // dynamic, supplied per request
+          'apiKey' => new Nette\DI\DynamicValue,             // dynamic, value via addDynamicParameters()
+      ],
+  ]);
+  ```
+
+  Nested markers are addressed by the dotted path of their position (`db.password`) -
+  in `%db.password%` config references, in `addDynamicParameters(['db.password' => ...])`,
+  and in the container constructor. Marker values never enter the container cache key
+  nor the compiled container (`DynamicValue` serializes without its value; Configurator
+  strips values before compilation). On a name collision, `addDynamicParameters()` takes
+  precedence over the marker's value.
 - **Parameter precedence is emergent:** auto-detected defaults < config-file
   parameters < explicitly set static parameters, imposed by the order params are
   added in `generateContainer`. Don't reorder those steps.

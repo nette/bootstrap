@@ -13,3 +13,9 @@ parameters:
 			message: '#^Parameter \#1 \$\w+ of function (dirname|filemtime) expects string, string\|false given\.$#'
 			path: src/Bootstrap/Configurator.php
 			count: 2
+
+		-   # DynamicValue exists since nette/di 3.3, older versions never pass it
+			identifier: class.notFound
+			message: '#Nette\\DI\\DynamicValue#'
+			path: src/Bootstrap/Configurator.php
+			reportUnmatched: false

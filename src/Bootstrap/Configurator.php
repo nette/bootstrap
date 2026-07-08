@@ -269,7 +269,8 @@ class Configurator
 	public function createContainer(bool $initialize = true): DI\Container
 	{
 		$class = $this->loadContainer();
-		$container = new $class($this->dynamicParameters);
+		[, $values] = self::separateDynamicValues($this->staticParameters);
+		$container = new $class($this->dynamicParameters + $values);
 		foreach ($this->services as $name => $service) {
 			$container->addService($name, $service);
 		}
@@ -304,8 +305,9 @@ class Configurator
 	 */
 	public function generateContainer(DI\Compiler $compiler): void
 	{
+		[$static] = self::separateDynamicValues($this->staticParameters);
 		$loader = $this->createLoader();
-		$loader->setParameters($this->staticParameters);
+		$loader->setParameters($static);
 
 		$compiler->addConfig(['parameters' => DI\Helpers::escape($this->defaultParameters)]);
 
@@ -317,7 +319,7 @@ class Configurator
 			}
 		}
 
-		$explicit = array_diff_key($this->staticParameters, $this->defaultParameters);
+		$explicit = array_diff_key($static, $this->defaultParameters);
 		$compiler->addConfig(['parameters' => DI\Helpers::escape($explicit)]);
 		$compiler->setDynamicParameterNames([...array_keys($this->dynamicParameters), 'baseUrl']);
 
@@ -329,12 +331,35 @@ class Configurator
 				? [$extension, []]
 				: $extension;
 			if (class_exists($class)) {
-				$args = DI\Helpers::expand($args, $this->staticParameters);
+				$args = DI\Helpers::expand($args, $static);
 				$compiler->addExtension($name, (new \ReflectionClass($class))->newInstanceArgs($args));
 			}
 		}
 
 		Nette\Utils\Arrays::invoke($this->onCompile, $this, $compiler);
+	}
+
+
+	/**
+	 * Separates the values of DynamicValue markers, which must not be compiled into the container,
+	 * from the parameters; the values are keyed by the dotted path of their marker.
+	 * @param  array<mixed>  $params
+	 * @return array{array<mixed>, array<string, mixed>}
+	 */
+	private static function separateDynamicValues(array $params, string $prefix = ''): array
+	{
+		$values = [];
+		foreach ($params as $key => $value) {
+			if ($value instanceof DI\DynamicValue) {
+				$values[$prefix . $key] = $value->value;
+				$params[$key] = new DI\DynamicValue;
+			} elseif (is_array($value)) {
+				[$params[$key], $nested] = self::separateDynamicValues($value, $prefix . $key . '.');
+				$values += $nested;
+			}
+		}
+
+		return [$params, $values];
 	}
 
 
