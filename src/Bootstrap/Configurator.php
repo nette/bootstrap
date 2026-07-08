@@ -170,10 +170,6 @@ class Configurator
 	 */
 	public function addSecrets(string $file): static
 	{
-		if (!class_exists(DI\SecretValue::class)) {
-			throw new Nette\NotSupportedException('Secrets require nette/di 3.3 or newer.');
-		}
-
 		$config = Nette\Neon\Neon::decodeFile($file) ?? [];
 		if (!is_array($config) || !is_array($config['parameters'] ?? [])) {
 			throw new Nette\InvalidStateException("File '$file' with secrets must contain a map in the section 'parameters'.");

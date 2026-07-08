@@ -5,10 +5,6 @@ use Tester\Assert;
 
 require __DIR__ . '/../bootstrap.php';
 
-if (!class_exists(Nette\DI\SecretValue::class)) {
-	Tester\Environment::skip('SecretValue requires nette/di 3.3.');
-}
-
 
 class Service
 {

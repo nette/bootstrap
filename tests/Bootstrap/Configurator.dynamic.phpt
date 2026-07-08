@@ -6,10 +6,6 @@ use Tester\Assert;
 
 require __DIR__ . '/../bootstrap.php';
 
-if (!class_exists(DynamicValue::class)) {
-	Tester\Environment::skip('DynamicValue requires nette/di 3.3.');
-}
-
 
 $tempDir = getTempDir();
 
