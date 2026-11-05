@@ -30,6 +30,7 @@ Assert::same([
 	'tempDir' => getTempDir(),
 	'hello' => 'world',
 ], $container->parameters);
+Assert::type('string', $container->getParameter('baseUrl'));
 
 Assert::type(Nette\Caching\Storages\SQLiteJournal::class, $container->getService('cache.journal'));
 Assert::type(Nette\Caching\Storages\FileStorage::class, $container->getService('cache.storage'));
