@@ -31,11 +31,8 @@ Assert::same([
 	'hello' => 'world',
 ], $container->parameters);
 
-Assert::true(
-	$container->getService('nette.cacheJournal') instanceof Nette\Caching\Storages\FileJournal
-	|| $container->getService('nette.cacheJournal') instanceof Nette\Caching\Storages\SQLiteJournal,
-);
-Assert::type(Nette\Caching\Storages\FileStorage::class, $container->getService('cacheStorage'));
+Assert::type(Nette\Caching\Storages\SQLiteJournal::class, $container->getService('cache.journal'));
+Assert::type(Nette\Caching\Storages\FileStorage::class, $container->getService('cache.storage'));
 Assert::type(Nette\Http\Request::class, $container->getService('httpRequest'));
 Assert::type(Nette\Http\Response::class, $container->getService('httpResponse'));
 Assert::type(Nette\Http\Session::class, $container->getService('session'));
