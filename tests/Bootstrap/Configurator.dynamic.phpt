@@ -18,7 +18,7 @@ $tempDir = getTempDir();
 test('value stays dynamic across the same cache', function () use ($tempDir) {
 	$make = fn($value) => (new Configurator)
 		->setTempDirectory($tempDir)
-		->addStaticParameters(['x' => new DynamicValue($value)])
+		->addParameters(['x' => new DynamicValue($value)])
 		->createContainer();
 
 	$first = $make('a');
@@ -39,7 +39,7 @@ test('cache key is stable regardless of the dynamic value', function () use ($te
 		}
 	})
 		->setTempDirectory($tempDir)
-		->addStaticParameters(['x' => new DynamicValue($value)])
+		->addParameters(['x' => new DynamicValue($value)])
 		->key();
 
 	// the loader hashes the serialized key and DynamicValue serializes without its value
@@ -51,7 +51,7 @@ test('cache key is stable regardless of the dynamic value', function () use ($te
 test('parity with addDynamicParameters()', function () use ($tempDir) {
 	$viaMarker = (new Configurator)
 		->setTempDirectory($tempDir)
-		->addStaticParameters(['x' => new DynamicValue('val')])
+		->addParameters(['x' => new DynamicValue('val')])
 		->createContainer();
 
 	$viaDynamic = (new Configurator)
@@ -68,7 +68,7 @@ test('parity with addDynamicParameters()', function () use ($tempDir) {
 test('static parameter next to a dynamic one', function () use ($tempDir) {
 	$container = (new Configurator)
 		->setTempDirectory($tempDir)
-		->addStaticParameters([
+		->addParameters([
 			'static' => 'baked',
 			'dyn' => new DynamicValue('runtime'),
 		])
@@ -83,7 +83,7 @@ test('static parameter next to a dynamic one', function () use ($tempDir) {
 test('DynamicValue without a value', function () use ($tempDir) {
 	$configurator = (new Configurator)
 		->setTempDirectory($tempDir)
-		->addStaticParameters(['secret' => new DynamicValue]);
+		->addParameters(['secret' => new DynamicValue]);
 	$container = $configurator->createContainer();
 	Assert::null($container->getParameter('secret'));
 
@@ -98,22 +98,22 @@ test('DynamicValue without a value', function () use ($tempDir) {
 test('override determinism', function () use ($tempDir) {
 	$staticWins = (new Configurator)
 		->setTempDirectory($tempDir)
-		->addStaticParameters(['x' => new DynamicValue('dyn')])
-		->addStaticParameters(['x' => 'static'])
+		->addParameters(['x' => new DynamicValue('dyn')])
+		->addParameters(['x' => 'static'])
 		->createContainer();
 	Assert::same('static', $staticWins->getParameter('x'));
 
 	$dynamicWins = (new Configurator)
 		->setTempDirectory($tempDir)
-		->addStaticParameters(['x' => 'static'])
-		->addStaticParameters(['x' => new DynamicValue('dyn')])
+		->addParameters(['x' => 'static'])
+		->addParameters(['x' => new DynamicValue('dyn')])
 		->createContainer();
 	Assert::same('dyn', $dynamicWins->getParameter('x'));
 
 	// a value-less marker followed by addDynamicParameters() supplies the value
 	$supplied = (new Configurator)
 		->setTempDirectory($tempDir)
-		->addStaticParameters(['x' => new DynamicValue])
+		->addParameters(['x' => new DynamicValue])
 		->addDynamicParameters(['x' => 'late'])
 		->createContainer();
 	Assert::same('late', $supplied->getParameter('x'));
@@ -124,7 +124,7 @@ test('override determinism', function () use ($tempDir) {
 test('nested DynamicValue', function () use ($tempDir) {
 	$container = (new Configurator)
 		->setTempDirectory($tempDir)
-		->addStaticParameters([
+		->addParameters([
 			'db' => [
 				'host' => 'localhost',
 				'password' => new DynamicValue('secret'),
@@ -145,7 +145,7 @@ test('nested DynamicValue', function () use ($tempDir) {
 test('nested DynamicValue without a value', function () use ($tempDir) {
 	$container = (new Configurator)
 		->setTempDirectory($tempDir)
-		->addStaticParameters(['db' => ['host' => 'localhost', 'password' => new DynamicValue]])
+		->addParameters(['db' => ['host' => 'localhost', 'password' => new DynamicValue]])
 		->addDynamicParameters(['db.password' => 'late'])
 		->createContainer();
 
@@ -157,15 +157,15 @@ test('nested DynamicValue without a value', function () use ($tempDir) {
 test('nested override determinism', function () use ($tempDir) {
 	$staticWins = (new Configurator)
 		->setTempDirectory($tempDir)
-		->addStaticParameters(['db' => ['password' => new DynamicValue('dyn')]])
-		->addStaticParameters(['db' => ['password' => 'plain']])
+		->addParameters(['db' => ['password' => new DynamicValue('dyn')]])
+		->addParameters(['db' => ['password' => 'plain']])
 		->createContainer();
 	Assert::same(['password' => 'plain'], $staticWins->getParameter('db'));
 
 	$merged = (new Configurator)
 		->setTempDirectory($tempDir)
-		->addStaticParameters(['db' => ['password' => new DynamicValue('dyn')]])
-		->addStaticParameters(['db' => ['host' => 'localhost']])
+		->addParameters(['db' => ['password' => new DynamicValue('dyn')]])
+		->addParameters(['db' => ['host' => 'localhost']])
 		->createContainer();
 	Assert::same(['password' => 'dyn', 'host' => 'localhost'], $merged->getParameter('db'));
 });
@@ -176,7 +176,7 @@ test('marker under a dotted key is forbidden', function () use ($tempDir) {
 	Assert::exception(
 		fn() => (new Configurator)
 			->setTempDirectory($tempDir)
-			->addStaticParameters(['a.b' => ['c' => new DynamicValue]])
+			->addParameters(['a.b' => ['c' => new DynamicValue]])
 			->createContainer(),
 		Nette\InvalidStateException::class,
 		"Dynamic parameter cannot be used under a key containing a dot ('a.b.c').",

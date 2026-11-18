@@ -132,12 +132,14 @@ class Configurator
 
 
 	/**
-	 * @deprecated use addStaticParameters()
+	 * Adds parameters; a value wrapped in Nette\DI\DynamicValue, at any depth, is supplied when the container is created.
 	 * @param  array<string, mixed>  $params
 	 */
 	public function addParameters(array $params): static
 	{
-		return $this->addStaticParameters($params);
+		$this->staticParameters = DI\Config\Helpers::merge($params, $this->staticParameters);
+		$this->defaultParameters = array_diff_key($this->defaultParameters, $params);
+		return $this;
 	}
 
 
@@ -147,9 +149,7 @@ class Configurator
 	 */
 	public function addStaticParameters(array $params): static
 	{
-		$this->staticParameters = DI\Config\Helpers::merge($params, $this->staticParameters);
-		$this->defaultParameters = array_diff_key($this->defaultParameters, $params);
-		return $this;
+		return $this->addParameters($params);
 	}
 
 
