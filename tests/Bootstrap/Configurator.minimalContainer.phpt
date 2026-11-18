@@ -36,12 +36,12 @@ Assert::type(Nette\Caching\Storages\FileStorage::class, $container->getService('
 Assert::type(Nette\Http\Request::class, $container->getService('httpRequest'));
 Assert::type(Nette\Http\Response::class, $container->getService('httpResponse'));
 Assert::type(Nette\Http\Session::class, $container->getService('session'));
-Assert::type(Nette\Security\User::class, $container->getService('user'));
+Assert::type(Nette\Security\User::class, $container->getService('security.user'));
 Assert::type(
 	class_exists(Nette\Bridges\SecurityHttp\SessionStorage::class)
 		? Nette\Bridges\SecurityHttp\SessionStorage::class
 		: Nette\Http\UserStorage::class,
-	$container->getService('nette.userStorage'),
+	$container->getService('security.userStorage'),
 );
 Assert::type(Nette\Application\Application::class, $container->getService('application'));
 Assert::type(Nette\Routing\SimpleRouter::class, $container->getService('router'));

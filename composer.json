@@ -30,7 +30,7 @@
 		"nette/neon": "^3.4 || ^4.0",
 		"nette/robot-loader": "^4.0",
 		"nette/safe-stream": "^2.2",
-		"nette/security": "^3.2",
+		"nette/security": "^3.2 || ^4.0",
 		"nette/tester": "^2.6",
 		"latte/latte": "^3.0",
 		"tracy/tracy": "^2.12",
