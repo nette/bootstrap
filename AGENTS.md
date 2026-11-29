@@ -81,6 +81,12 @@ The `-C` flag makes Tester use the system-wide PHP configuration.
   nor the compiled container (`DynamicValue` serializes without its value; Configurator
   strips values before compilation). On a name collision, `addDynamicParameters()` takes
   precedence over the marker's value.
+- **Secrets:** `addSecrets($file)` reads a file holding only `parameters` and wraps every
+  leaf in `Nette\DI\SecretValue` (a `DynamicValue` subclass), so the values are supplied at
+  runtime and listed by `Container::getSecretParameterNames()`. The stripping keeps the
+  marker's class, otherwise the secret would lose its mark. The file is read by
+  `Neon::decodeFile()`, not the DI loader, whose escaping (`@@`, `%%`) is undone only by the
+  compiler the secrets never pass through; the values are therefore literal.
 - **Parameter precedence is emergent:** auto-detected defaults < config-file
   parameters < explicitly set static parameters, imposed by the order params are
   added in `generateContainer`. Don't reorder those steps.

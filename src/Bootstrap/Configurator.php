@@ -14,7 +14,7 @@ use Nette;
 use Nette\DI;
 use Nette\DI\Definitions\Statement;
 use Tracy;
-use function is_array, is_string;
+use function is_array, is_scalar, is_string;
 use const PHP_RELEASE_VERSION, PHP_SAPI, PHP_VERSION_ID;
 
 
@@ -161,6 +161,34 @@ class Configurator
 	{
 		$this->dynamicParameters = $params + $this->dynamicParameters;
 		return $this;
+	}
+
+
+	/**
+	 * Adds parameters from a NEON file holding secrets. Each of its values is taken literally,
+	 * supplied when the container is created, never compiled into it, and tools do not show it.
+	 */
+	public function addSecrets(string $file): static
+	{
+		if (!class_exists(DI\SecretValue::class)) {
+			throw new Nette\NotSupportedException('Secrets require nette/di 3.3 or newer.');
+		}
+
+		$config = Nette\Neon\Neon::decodeFile($file) ?? [];
+		if (!is_array($config) || !is_array($config['parameters'] ?? [])) {
+			throw new Nette\InvalidStateException("File '$file' with secrets must contain a map in the section 'parameters'.");
+		} elseif ($sections = array_diff(array_keys($config), ['parameters'])) {
+			throw new Nette\InvalidStateException("File '$file' with secrets may contain only the section 'parameters', found '" . implode("', '", $sections) . "'.");
+		}
+
+		$params = $config['parameters'] ?? [];
+		array_walk_recursive($params, function (mixed &$value, int|string $key) use ($file): void {
+			if (!is_scalar($value) && $value !== null) {
+				throw new Nette\InvalidStateException("Secret '$key' in file '$file' must be a scalar, enclose it in quotes.");
+			}
+			$value = new DI\SecretValue($value);
+		});
+		return $this->addParameters($params);
 	}
 
 
@@ -352,7 +380,7 @@ class Configurator
 		foreach ($params as $key => $value) {
 			if ($value instanceof DI\DynamicValue) {
 				$values[$prefix . $key] = $value->value;
-				$params[$key] = new DI\DynamicValue;
+				$params[$key] = new ($value::class);
 			} elseif (is_array($value)) {
 				[$params[$key], $nested] = self::separateDynamicValues($value, $prefix . $key . '.');
 				$values += $nested;

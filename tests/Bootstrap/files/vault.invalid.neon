@@ -1,0 +1,5 @@
+parameters:
+	password: secret1
+
+database:
+	password: secret2

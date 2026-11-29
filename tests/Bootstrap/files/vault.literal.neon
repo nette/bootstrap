@@ -1,0 +1,4 @@
+parameters:
+	at: '@abc'
+	percent: p%a%
+	escaped: p%%s

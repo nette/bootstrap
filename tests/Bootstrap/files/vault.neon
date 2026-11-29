@@ -1,0 +1,5 @@
+parameters:
+	database:
+		password: secret1
+	api:
+		keys: [secret2, secret3]
