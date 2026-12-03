@@ -1,5 +1,9 @@
 # Upgrading nette/bootstrap
 
+## 3.3.2
+
+- **Changed** `Nette\Bootstrap\Configurator::addParameters()` is no longer deprecated and is supported again as the method for all parameters; a value wrapped in `Nette\DI\DynamicValue` becomes a dynamic parameter (deprecated since 3.2.0) (bf45a034)
+
 ## 3.2.9
 
 - **Changed** `Nette\Bootstrap\Configurator::$defaultExtensions` passes `%debugMode%` as a constructor argument to `Nette\Bridges\MailDI\MailExtension`, which requires nette/mail 4.1.2 or newer; previously the extension was registered without arguments; an older nette/mail is detected and the argument omitted; affects code that overrides the `mail` entry (02f7462f)
