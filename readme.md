@@ -28,3 +28,9 @@ composer require nette/bootstrap
 ```
 
 It requires PHP version 8.3 and supports PHP up to 8.6.
+
+
+Supported Versions
+==================
+
+Version **3.3** is supported. Versions 3.2 and older have reached their end of support and receive no further fixes.
