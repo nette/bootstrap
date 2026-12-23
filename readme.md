@@ -1,6 +1,9 @@
 Nette Bootstrap
 ===============
 
+> [!WARNING]
+> Version 2.3 has reached its end of support. Please upgrade to the [latest version](https://github.com/nette/bootstrap).
+
 [![Downloads this Month](https://img.shields.io/packagist/dm/nette/bootstrap.svg)](https://packagist.org/packages/nette/bootstrap)
 [![Build Status](https://travis-ci.org/nette/bootstrap.svg?branch=v2.3)](https://travis-ci.org/nette/bootstrap)
 
