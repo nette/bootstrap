@@ -1,6 +1,9 @@
 Nette Bootstrap
 ===============
 
+> [!WARNING]
+> Version 2.4 has reached its end of support. Please upgrade to the [latest version](https://github.com/nette/bootstrap).
+
 It requires PHP version 5.6 and supports PHP up to 8.0.
 
 File `bootstrap.php` loads Nette Framework and all libraries that we depend on:
